@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gym Log</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gym Log">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's clipboard — direct, encouraging, no fluff.
+   IDEA: a loaded barbell; every finished session adds a bumper plate.
+   PICTURE: the barbell in the blue hero band, 12 plate slots for the month.
+   COLOUR and TYPE: bumper-plate blue band, red/yellow/green plates; Barlow Condensed titles, Barlow text.
+   LAYOUT: hero + tab row, then one calm column per tab; stacks to one column on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbfa,#0f1218);--ink:light-dark(#14161b,#eef0f4);--mute:light-dark(#5b6170,#a3aab8);--card:light-dark(#fff,#171b24);--line:light-dark(#e3e5ea,#2a303c);--blue:light-dark(#1d4ed8,#1a3fb0);--red:#e0412b;--yel:#f5c518;--grn:#2fa36b;--soft:light-dark(#eef2fd,#1b2335)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:32px;margin-bottom:12px}h3{font-size:22px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+.hero{background:var(--blue);color:#fff}
+.hero .wrap{display:grid;gap:18px}
+.hero p{margin:4px 0 0;color:#dbe4ff}
+.bar{position:relative;height:150px;display:flex;align-items:center;justify-content:center}
+.bar::before{content:"";position:absolute;left:0;right:0;top:50%;height:12px;margin-top:-6px;border-radius:6px;background:linear-gradient(#e9ecf2,#9aa3b2 70%,#c7cdd8)}
+.side{position:relative;display:flex;align-items:center;gap:3px}
+.collar{position:relative;width:16px;height:46px;border-radius:4px;background:linear-gradient(90deg,#c7cdd8,#8a93a3)}
+.grip{position:relative;width:clamp(60px,22vw,200px);height:12px}
+.pl{width:clamp(14px,3.2vw,22px);height:var(--h,120px);border-radius:5px;box-shadow:inset -4px 0 0 rgba(0,0,0,.18),inset 3px 0 0 rgba(255,255,255,.25)}
+.pl.e{background:transparent;border:2px dashed rgba(255,255,255,.4);box-shadow:none}
+.stat{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px}
+.stat b{font:700 28px/1 "Barlow Condensed";display:block}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px) 0}
+nav a{flex:none;padding:12px 14px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.muted{color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button,.chip{font:600 16px Barlow,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select,textarea{font:16px Barlow,sans-serif;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.sets{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-top:10px}
+.sets span{font-size:14px;color:var(--mute)}
+.flag{display:inline-block;font-size:14px;font-weight:600;padding:3px 10px;border-radius:20px;margin-top:6px}
+.up{background:#d9f2e4;color:#11603a}.mid{background:var(--soft);color:var(--ink)}.hold{background:#fff3c4;color:#6b5200}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{font-size:14px;color:var(--mute);display:block}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right;white-space:nowrap}
+.savebar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-top:1px solid var(--line);margin-top:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+.q{font:700 28px/1.1 "Barlow Condensed";margin:6px 0 14px}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--red)}
+ul.fb{padding-left:20px}ul.fb li{margin:6px 0}
+.wk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wk div{background:var(--soft);border-radius:10px;padding:10px;font-size:15px}
+.wk b{display:block;font-family:"Barlow Condensed";font-size:20px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.pl.new{animation:drop .6s ease-out}@keyframes drop{from{transform:translateY(-30px);opacity:0}}}
+@media(max-width:600px){h2{font-size:28px}.wk{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+  <div><h1 id="ttl">Month 1: build the habit, build the strength</h1><p id="sub">3 workouts a week · Monday, Wednesday, Friday</p></div>
+  <div class="bar" aria-label="Sessions completed this month" id="bar"></div>
+  <div class="stat" id="stats"></div>
+</div></header>
+<nav><div class="wrap">
+  <a href="#log">Log workout</a><a href="#plan">Plan</a><a href="#cardio">Cardio</a><a href="#checkin">Check-in</a><a href="#progress">Progress</a>
+</div></nav>
+<main class="band" style="padding-top:20px"><div class="wrap">
+  <section id="v-log"></section>
+  <section id="v-plan" hidden></section>
+  <section id="v-cardio" hidden></section>
+  <section id="v-checkin" hidden></section>
+  <section id="v-progress" hidden></section>
+  <p class="muted" id="sync" style="margin-top:28px"></p>
+</div></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const LV={
+ birddog:['Bottle on your lower back, 3-sec hold. Only count reps where it stays still','5-sec hold, bottle still','Knees hovering 1 inch off the floor the whole set','Ankle weight, or a 2–5 lb dumbbell in your reaching hand'],
+ deadbug:['Knees bent, tap your heel to the floor','Legs straight, lower slowly','Hold a light dumbbell or plate over your chest','Band or cable pulling your arms back overhead'],
+ plank:['Forearm plank','High plank with shoulder taps, hips still','Forearm plank lifting one foot at a time','Long plank: elbows a few inches ahead of your shoulders'],
+ side:['Bodyweight, slow','2-sec hold at the top','Ankle weight','Mini band around your ankles']};
+const W1={
+ A:{day:'Monday',cardio:'int',items:[
+  {n:'Goblet squat',r:[8,12],main:1,wl:'one dumbbell',m:'Thighs, glutes, core',c:'Squat to a bench: sit back and down, lightly tap the bench (don\'t rest), stand up. Knees going forward past your toes is fine. Chest up.'},
+  {n:'Seated cable row',r:[8,12],main:1,wl:'machine',m:'Upper back, lats, biceps',c:'Chest tall, pull elbows back, pause and squeeze.'},
+  {n:'Chest press',r:[8,12],main:1,wl:'machine',m:'Chest, shoulders, triceps',c:'Shoulder blades back, press without locking elbows hard.'},
+  {n:'Dumbbell Romanian deadlift',r:[8,12],wl:'each dumbbell',m:'Hamstrings, glutes',c:'Soft knees, push hips back, flat back, feel the stretch.'},
+  {n:'Plank',lv:LV.plank,r:[20,40],u:'sec',bw:1,m:'Core',c:'Squeeze glutes, ribs down, breathe.'}]},
+ B:{day:'Wednesday',cardio:'walk',items:[
+  {n:'Leg press',r:[10,15],main:1,lp:1,wl:'plates per side',m:'Thighs, glutes',c:'Feet mid-platform, lower until knees near 90°, don\'t let hips lift. Write the plates you add on ONE side.'},
+  {n:'Lat pulldown',r:[8,12],main:1,wl:'machine',m:'Back, biceps',c:'Pull bar to upper chest, elbows down toward ribs.'},
+  {n:'Shoulder press',r:[8,12],main:1,wl:'each dumbbell',m:'Shoulders, triceps',c:'Ribs down, press straight up, don\'t arch your back.'},
+  {n:'Glute bridge',r:[10,15],wl:'plate or dumbbell on hips, 0 if none',m:'Glutes, hamstrings',c:'Drive through heels, pause 1 sec at the top. Hold the plate with both hands, with a towel under it if it digs in.'},
+  {n:'Dead bug',lv:LV.deadbug,r:[6,10],u:'/side',bw:1,m:'Core',c:'Lower back stays pressed into the floor. Once 10 is easy, move slower and hold each rep 2 sec.'}]},
+ C:{day:'Friday',cardio:'int',items:[
+  {n:'Step-ups',r:[8,12],u:'/leg',main:1,wl:'each dumbbell, 0 if none',m:'Glutes, thighs, balance',c:'Whole foot on the box, push through the front leg — not the back one.'},
+  {n:'Chest press',r:[8,12],main:1,wl:'machine',m:'Chest, shoulders, triceps',c:'Same as Monday — try to beat Monday\'s numbers.'},
+  {n:'Seated cable row',r:[8,12],main:1,wl:'machine',m:'Upper back, biceps',c:'Same as Monday.'},
+  {n:'Leg curl (machine)',r:[10,15],wl:'machine',m:'Hamstrings',c:'New: replaces the second glute bridge so hamstrings get direct work.'},
+  {n:'Bird dog',lv:LV.birddog,r:[8,10],u:'/side',bw:1,m:'Core, back, balance',c:'Reach long, keep hips level, pause 2 sec.'}]}
+};
+const W2={
+ A:{day:'Monday',items:[
+  {n:'Goblet squat',r:[8,12],main:1,wl:'one dumbbell',m:'Thighs, glutes, core',c:'Squat to a bench or box, tap and stand. Once it feels easy, use a lower box or a heavier dumbbell. If your back complains, do leg press instead.'},
+  {n:'Chest press',r:[8,12],main:1,wl:'machine',m:'Chest, shoulders, triceps',c:'Shoulder blades back, press without locking elbows hard.'},
+  {n:'Seated cable row',r:[8,12],main:1,wl:'machine',m:'Upper back, lats, biceps',c:'Chest tall, pull elbows back, pause and squeeze.'},
+  {n:'Dumbbell Romanian deadlift',r:[8,12],wl:'each dumbbell',m:'Hamstrings, glutes',c:'Soft knees, push hips back, flat back, feel the stretch.'},
+  {n:'Face pull',r:[12,15],s:2,nw:1,wl:'machine',m:'Rear shoulders, upper back',c:'Rope at face height. Pull toward your forehead with elbows high and wide. Light and slow.'},
+  {n:'Plank',lv:LV.plank,r:[30,45],u:'sec',bw:1,m:'Core',c:'Squeeze glutes, ribs down, breathe. Stop when your hips sag.'}]},
+ B:{day:'Wednesday',items:[
+  {n:'Leg press',r:[10,15],main:1,lp:1,wl:'plates per side',m:'Thighs, glutes',c:'Feet mid-platform, lower until knees near 90°, don\'t let hips lift. Write the plates you add on ONE side.'},
+  {n:'Lat pulldown',r:[8,12],main:1,wl:'machine',m:'Back, biceps',c:'Pull bar to upper chest, elbows down toward ribs.'},
+  {n:'Shoulder press',r:[8,12],main:1,wl:'each dumbbell',m:'Shoulders, triceps',c:'Ribs down, press straight up, don\'t arch your back.'},
+  {n:'Hip thrust',r:[10,15],nw:1,wl:'one dumbbell on hips',m:'Glutes, hamstrings',c:'Upgraded glute bridge: upper back on a bench, dumbbell on your hips, pause 1 sec at the top.'},
+  {n:'Side-lying leg raise',lv:LV.side,r:[12,15],u:'/side',s:2,nw:1,bw:1,m:'Side glutes (hip and knee stability)',c:'Lie on your side, toes pointing forward, lift the top leg slowly. Feel it on the side of your hip.'},
+  {n:'Dead bug',lv:LV.deadbug,r:[8,10],u:'/side',bw:1,m:'Core',c:'Lower back pressed to the floor, hold each rep 2 sec.'},
+  {n:'Triceps pushdown',r:[10,15],s:2,nw:1,opt:1,wl:'machine',m:'Triceps (back of arms)',c:'Optional. Elbows pinned at your sides, push the rope down, control it up.'}]},
+ C:{day:'Friday',items:[
+  {n:'Step-ups',r:[8,12],u:'/leg',main:1,wl:'each dumbbell, 0 if none',m:'Glutes, thighs, balance',c:'Whole foot on the box, push through the front leg — not the back one.'},
+  {n:'Chest press',r:[8,12],main:1,wl:'machine',m:'Chest, shoulders, triceps',c:'Try to beat Monday\'s numbers.'},
+  {n:'Seated cable row',r:[8,12],main:1,wl:'machine',m:'Upper back, biceps',c:'Same as Monday.'},
+  {n:'Leg curl (machine)',r:[10,15],wl:'machine',m:'Hamstrings',c:'Control the way back, don\'t let the weight drop.'},
+  {n:'Farmer carry',r:[30,45],u:'sec',s:2,nw:1,wl:'each dumbbell',m:'Grip, core, posture',c:'Heavy dumbbell in each hand, stand tall, walk slowly. Write the seconds you walked.'},
+  {n:'Bird dog',lv:LV.birddog,r:[8,10],u:'/side',bw:1,m:'Core, back, balance',c:'Reach long, keep hips level, hold 2 sec.'},
+  {n:'Biceps curl',r:[10,15],s:2,nw:1,opt:1,wl:'each dumbbell',m:'Biceps (front of arms)',c:'Optional. Elbows still, curl up, lower slowly.'}]}
+};
+let W=W1;
+const setPhase=()=>{W=S.month===2?W2:W1};
+const m1Done=()=>S.sessions.length>=12||curWk()>4;
+const sessM=()=>S.month===2?S.sessions.filter(s=>s.m===2):S.sessions;
+const wkView=()=>S.month===2?Math.max(5,curWk()):Math.min(curWk(),4);
+const intFor=w=>w<=8?INT[w]:{rounds:1,run:Math.min(25,15+2*(w-8))};
+const isDeload=()=>curWk()%6===0;
+const CD={A:['2–3 min slow walk until your breathing settles','Kneeling hip flexor stretch, 30 sec per side','Seated hamstring stretch, 30 sec per side','Chest stretch in a doorway, 30 sec','Child\'s pose, 30–60 sec'],B:['2–3 min slow walk until your breathing settles','Figure-4 glute stretch on your back, 30 sec per side','Lat stretch: hold a rail, sit your hips back, 30 sec per side','Cross-body shoulder stretch, 30 sec per side','Kneeling hip flexor stretch, 30 sec per side'],C:['2–3 min slow walk until your breathing settles','Standing quad stretch, 30 sec per side','Seated hamstring stretch, 30 sec per side','Outer hip stretch: cross one ankle over the other knee, 30 sec per side','Chest stretch in a doorway, 30 sec']};
+const WU={A:['3–5 min easy bike or walk','Hip flexor stretch, 20–30 sec per side','Cat-cow, 8 slow reps','Glute bridges, 10 reps, no weight','Goblet squat ramp-up: 8 reps at half your weight, then 4 reps at about three-quarters'],B:['3–5 min easy bike or rower','Arm circles and band pull-aparts, 15 each','Leg swings, 10 per side','Glute bridges, 10 reps, no weight','Ramp-up: 1 light set of 8 on leg press and on shoulder press'],C:['3–5 min easy walk or bike','Side-lying leg raises, 10 per side (wakes up the side glutes for step-ups)','Reverse lunges, 6 per side, no weight','Incline push-ups on a bench, 8 reps','Bodyweight step-ups, 5 per leg']};
+const INT=[null,{rounds:3,run:2},{rounds:3,run:2},{rounds:4,run:2},{rounds:3,run:3},{rounds:4,run:3},{rounds:3,run:5},{rounds:2,run:8},{rounds:1,run:15}];
+const WALK=[null,12,13,14,15,16,17,18,20];
+const intTxt=I=>I.rounds===1?`${I.run} min steady, comfortably hard`:`${I.rounds} rounds of ${I.run} min hard + 2 min easy`;
+const MACH={
+ tm:{n:'Treadmill',hard:'jog about 5.0–5.5 mph',easy:'walk about 3.0 mph',lv:'Jog speed (mph)',ph:'e.g. 5.2',u:'mph',tip:'Don\'t hold the rails.'},
+ st:{n:'StairMaster',hard:'climb at level 6–8 (about 55–70 steps a minute)',easy:'level 3–4',lv:'Hard level',ph:'e.g. 7',u:'level',tip:'Stand tall and rest your hands lightly on the rails. Don\'t lean your weight on them. It\'s tough on legs, so pick the bike if your legs are tired from lifting.'},
+ el:{n:'Elliptical',hard:'resistance 6–8 at a quick pace',easy:'resistance 2–3 at a slow pace',lv:'Hard resistance',ph:'e.g. 7',u:'resistance',tip:'Push through your heels and use the arm handles.'},
+ bk:{n:'Bike',hard:'level 6–8 at 80–90 RPM',easy:'level 2–3 at 60–70 RPM',lv:'Hard level',ph:'e.g. 7',u:'level',tip:'Seat height: a slight bend in your knee at the bottom of the pedal stroke.'},
+ rw:{n:'Rower',hard:'24–26 strokes a minute with a strong leg push',easy:'18–20 strokes a minute, light',lv:'Strokes per minute (hard)',ph:'e.g. 25',u:'strokes/min',tip:'Legs push first, then lean back, then pull with your arms.'}
+};
+const lastMach=()=>{const c=[...S.sessions].reverse().find(s=>s.cardio&&s.cardio.mach);return c?c.cardio.mach:'tm'};
+const cDesc=(m,I)=>{const M=MACH[m]||MACH.tm;return `3 min easy warm-up → <b>${intTxt(I)}</b> → 2 min cool-down.<br><b>Hard:</b> ${M.hard}. <b>Easy:</b> ${M.easy}.<br>${M.tip} Machines differ, so go by feel: hard is about 6–7 out of 10, where you can only say short sentences.`};
+const e1=(it,x)=>{const w=+tot(it,x.w)||0,r=+x.r||0;return it.bw||it.u==='sec'?r:w*(1+r/30)};
+const best=(n,it,arr)=>Math.max(0,...arr.filter(s=>s.sets&&s.sets[n]).flatMap(s=>s.sets[n].filter(x=>x.r).map(x=>e1(it,x))));
+const setsFor=it=>it.s||3;
+const tot=(it,w)=>w===''||w==null?'':(it.lp?(+S.sled||0)+2*(+w):+w);
+const wtxt=(it,w)=>w===''||w==null?'':(it.lp?(+w?'+'+w+'/side':'empty sled')+' ('+tot(it,w)+' lb total)':w+' lb');
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let S={"start":"2026-11-23","sessions":[{"date":"2026-11-25","w":"A","sets":{"Goblet squat":[{"w":"12.5","r":"12"},{"w":"12.5","r":"12"}],"Seated cable row":[{"w":"24","r":"12"},{"w":"24","r":"12"}],"Chest press":[{"w":"24","r":"12"},{"w":"24","r":"12"}],"Dumbbell Romanian deadlift":[{"w":"15","r":"12"},{"w":"15","r":"12"}],"Plank":[{"w":"","r":"20"},{"w":"","r":"20"}]},"rir":{"Goblet squat":"2","Seated cable row":"2","Chest press":"2","Dumbbell Romanian deadlift":"2","Plank":"2"},"cardio":{"type":"int","amt":"1","speed":"","effort":"5"},"note":"Goblet squat hurt my back. Weight too high"},{"date":"2026-11-28","w":"B","sets":{"Leg press":[{"w":"10","r":"12"},{"w":"10","r":"12"}],"Lat pulldown":[{"w":"40","r":"12"},{"w":"55","r":"12"}],"Shoulder press":[{"w":"10","r":"12"},{"w":"10","r":"12"}],"Glute bridge":[{"w":"'0","r":"12"},{"w":"0","r":"12"}],"Dead bug":[{"w":"","r":"10"},{"w":"","r":"10"}]},"rir":{"Leg press":"4+ (too easy)","Lat pulldown":"4+ (too easy)","Shoulder press":"4+ (too easy)","Glute bridge":"4+ (too easy)","Dead bug":"4+ (too easy)"},"cardio":{"type":"walk","amt":"15","speed":"4.7","effort":"6"},"note":""},{"date":"2026-12-01","w":"C","sets":{"Step-ups":[{"w":"5","r":"12"},{"w":"5","r":"12"},{"w":"5","r":"12"}],"Chest press":[{"w":"30","r":"12"},{"w":"32.5","r":"12"},{"w":"35","r":"11"}],"Seated cable row":[{"w":"40","r":"12"},{"w":"40","r":"10"},{"w":"40","r":"9"}],"Leg curl (machine)":[{"w":"10","r":"12"},{"w":"10","r":"10"},{"w":"10","r":"9"}],"Bird dog":[{"w":"","r":"10"},{"w":"","r":"10"},{"w":"","r":"10"}]},"rir":{},"cardio":{"type":"int","amt":"","speed":"5.1","effort":"5"},"note":""},{"date":"2026-12-02","w":"A","m":1,"pr":["Goblet squat","Chest press","Plank"],"wu":0,"sets":{"Goblet squat":[{"w":"12.5","r":"12"},{"w":"20","r":"12"},{"w":"20","r":"12"}],"Seated cable row":[{"w":"40","r":"12"},{"w":"40","r":"12"},{"w":"40","r":"10"}],"Chest press":[{"w":"30","r":"12"},{"w":"37.5","r":"10"},{"w":"40","r":"9"}],"Dumbbell Romanian deadlift":[{"w":"12.5","r":"12"},{"w":"12.5","r":"12"},{"w":"15","r":"12"}],"Plank":[{"w":"","r":"30"},{"w":"","r":"45"},{"w":"","r":"60"}]},"rir":{"Goblet squat":"Just right","Seated cable row":"Just right","Chest press":"Very hard","Dumbbell Romanian deadlift":"Just right","Plank":"Very hard"},"cardio":{"type":"int","amt":"0","speed":"","effort":"10"},"note":""},{"date":"2026-12-03","w":"B","m":1,"pr":["Leg press"],"wu":0,"sets":{"Leg press":[{"w":"25","r":"12"},{"w":"25","r":"12"},{"w":"25","r":"12"}],"Lat pulldown":[{"w":"30","r":"12"},{"w":"35","r":"12"},{"w":"35","r":"9"}],"Shoulder press":[{"w":"5","r":"8"},{"w":"5","r":"7"},{"w":"5","r":"5"}],"Glute bridge":[{"w":"","r":""},{"w":"","r":""},{"w":"","r":""}],"Dead bug":[{"w":"","r":""},{"w":"","r":""},{"w":"","r":""}]},"rir":{"Leg press":"Just right","Lat pulldown":"Just right","Shoulder press":"Very hard","Glute bridge":"Just right","Dead bug":"Just right"},"cardio":{"type":"int","mach":"tm","amt":"8","speed":"5","effort":"6"},"note":""},{"date":"2026-12-06","w":"C","m":1,"pr":["Step-ups","Chest press","Seated cable row","Leg curl (machine)","Bird dog"],"wu":0,"sets":{"Step-ups":[{"w":"12.5","r":"11"},{"w":"12.5","r":"10"},{"w":"12.5","r":"9"}],"Chest press":[{"w":"40","r":"12"},{"w":"40","r":"10"},{"w":"40","r":"9"}],"Seated cable row":[{"w":"40","r":"12"},{"w":"40","r":"14"},{"w":"55","r":"10"}],"Leg curl (machine)":[{"w":"40","r":"11"},{"w":"40","r":"10"},{"w":"40","r":"9"}],"Bird dog":[{"w":"","r":"12"},{"w":"","r":"12"},{"w":"","r":"12"}]},"rir":{"Step-ups":"Just right","Chest press":"Very hard","Seated cable row":"Just right","Leg curl (machine)":"Very hard","Bird dog":"Just right"},"cardio":{"type":"int","mach":"tm","amt":"8","speed":"5","effort":"7"},"note":""},{"date":"2026-12-06","w":"A","m":1,"pr":["Goblet squat","Seated cable row","Dumbbell Romanian deadlift"],"wu":3,"sets":{"Goblet squat":[{"w":"20","r":"12"},{"w":"25","r":"12"},{"w":"25","r":"12"}],"Seated cable row":[{"w":"55","r":"11"},{"w":"55","r":"9"},{"w":"55","r":"9"}],"Chest press":[{"w":"40","r":"12"},{"w":"40","r":"12"},{"w":"40","r":"9"}],"Dumbbell Romanian deadlift":[{"w":"30","r":"12"},{"w":"25","r":"12"},{"w":"20","r":"12"}],"Plank":[{"w":"","r":"60"},{"w":"","r":"57"},{"w":"","r":"55"}]},"rir":{"Goblet squat":"Just right","Seated cable row":"Very hard","Chest press":"Just right","Dumbbell Romanian deadlift":"Very hard","Plank":"Just right"},"cardio":{"type":"int","mach":"tm","amt":"20","speed":"2.2","effort":"10"},"note":""},{"date":"2026-12-13","w":"B","m":1,"pr":["Lat pulldown","Shoulder press","Leg press"],"wu":0,"sets":{"Leg press":[{"w":"35","r":"11"}],"Lat pulldown":[{"w":"45","r":"12"},{"w":"45","r":"12"},{"w":"45","r":"11"}],"Shoulder press":[{"w":"15","r":"12"},{"w":"15","r":"11"},{"w":"15","r":"9"}]},"rir":{"Leg press":"Very hard"},"ver":{"Shoulder press":"dumbbells"},"pain":{},"cardio":{"type":"int","mach":"tm","amt":"","speed":"","effort":""},"note":"Logged by Claude from chat. Only the numbers sent: leg press is 1 set; glute bridge, dead bug and cardio not reported."}],"body":[{"date":"","lb":130,"waist":"","note":"Starting weight"}],"checkins":[],"sled":"167","seeded":1,"updated":1797284080706};
+try{const l=localStorage.getItem('gymlog1');if(l)S=JSON.parse(l)}catch(e){}
+function seed(){
+  if(S.sled==null)S.sled=155;
+  S.sessions=S.sessions.filter(s=>!(s.id&&S.sessions.some(o=>!o.id&&o.date===s.date&&o.w===s.w)));
+  if(S.seeded)return;S.seeded=1;S.start='2026-11-23';
+  const x=(w,r,n=3)=>Array.from({length:n},()=>({w:String(w),r:String(r)}));
+  if(!S.sessions.some(s=>s.id==='a1'))S.sessions.push({id:'a1',date:'2026-11-25',w:'A',sets:{},rir:{},cardio:{type:'int',amt:'',speed:'',effort:''},note:'First session, before the app (goblet squat, row, chest press, RDL, plank, treadmill)'});
+  if(!S.sessions.some(s=>s.id==='b1'))S.sessions.push({id:'b1',date:'2026-11-28',w:'B',sets:{'Lat pulldown':[{w:'40',r:'12'},{w:'55',r:'12'},{w:'55',r:'12'}],'Leg press':[{w:'0',r:''},{w:'0',r:''},{w:'10',r:''}],'Shoulder press':x(10,12),'Glute bridge':x('',10),'Dead bug':x('',10)},rir:{},cardio:{type:'int',amt:'5',speed:'6.1',effort:''},note:'Treadmill: 3 walk, 2 jog @5.4, 3 walk, 2 jog @4.8, 2 walk, 1 run @6.1, 2 walk, stretch'});
+  S.sessions.sort((a,b)=>a.date<b.date?-1:1);
+}
+seed();
+const wkOf=d=>{if(!S.start)return 1;const n=Math.floor((new Date(d)-new Date(S.start))/864e5/7)+1;return Math.max(1,n)};
+const curWk=()=>wkOf(today());
+const nextW=()=>{const l=S.sessions[S.sessions.length-1];return l?{A:'B',B:'C',C:'A'}[l.w]:'A'};
+const hist=n=>S.sessions.filter(s=>s.sets&&s.sets[n]&&s.sets[n].some(x=>x.r||x.w));
+const rnd=v=>Math.max(0,Math.round(v/2.5)*2.5);
+const stepFor=(it,w)=>it.lp?5:(it.wl==='machine'?5:(w<20?2.5:5));
+const lowReady=()=>{const e=$('pe'),s=$('ps');return !!(e&&(e.value==='1'||e.value==='2'))||!!(s&&s.value==='Under 6 h')};
+function suggest(it){
+  const h=hist(it.n);if(!h.length)return{w:null,msg:'First time: pick a weight where the top of the range leaves 2–3 reps in the tank.',c:''};
+  const L=h[h.length-1],all=L.sets[it.n],sets=all.filter(x=>x.r),top=Math.max(0,...all.map(x=>+x.w||0)),rr=(L.rir||{})[it.n],pn=(L.pain||{})[it.n],low=lowReady();
+  if(!sets.length)return{w:it.bw||!top?null:top,msg:'Same as last time, and log your reps.',c:''};
+  if(!it.bw&&!top&&!it.lv)return{w:null,msg:'Enter the weight you use (0 if none), then beat '+sets.reduce((a,x)=>a+ +x.r,0)+' total reps.',c:''};
+  const allTop=sets.every(x=>+x.r>=it.r[1]),anyLow=sets.some(x=>+x.r<it.r[0]);
+  const P=h.length>1?h[h.length-2].sets[it.n]:null,prevLow=!!P&&P.some(x=>x.r&&+x.r<it.r[0])&&Math.max(0,...P.map(x=>+x.w||0))===top;
+  if(isDeload())return{w:it.bw?null:rnd(top*.9),msg:'Lighter week: do 2 sets at about 10% less. You come back stronger next week.',c:'hold'};
+  if(pn)return{w:it.bw?null:rnd(top*.9),msg:'Your '+pn.toLowerCase()+' hurt last time: about 10% lighter, slow and controlled.',c:'hold'};
+  const lvNow=+((L.lvl||{})[it.n]||1);
+  if(it.lv&&(allTop||rr==='Easy'))return lvNow<it.lv.length?{w:null,lv:lvNow+1,msg:'Ready for Level '+(lvNow+1)+': '+it.lv[lvNow]+'. Start at the bottom of the range again.',c:'up'}:{w:null,lv:lvNow,msg:'Top level reached: add '+(it.u==='sec'?'10 seconds':'2 reps')+'.',c:'up'};
+  if(it.lv)return{w:null,lv:lvNow,msg:'Level '+lvNow+': beat last time by 1 rep or a few seconds.',c:''};
+  if(it.bw)return allTop||rr==='Easy'?{w:null,msg:'Ready: add '+(it.u==='sec'?'10 seconds':'2 reps')+' or a harder version.',c:'up'}:{w:null,msg:'Beat last time by 1 rep or a few seconds.',c:''};
+  if(allTop||(rr==='Easy'&&!anyLow))return low?{w:top,msg:'Ready to go up, but sleep or energy is low today: stay at this weight.',c:'hold'}:{w:top+stepFor(it,top),msg:allTop?'You hit the top of the range: go up one step.':'Felt easy last time: go up one step.',c:'up'};
+  if(anyLow&&prevLow)return{w:rnd(top*.9),msg:'Under '+it.r[0]+' reps two sessions in a row: drop about 10% and build back up.',c:'hold'};
+  return{w:top,msg:'Same weight: beat '+sets.reduce((a,x)=>a+ +x.r,0)+' total reps.',c:''};
+}
+const sgHTML=it=>{const g=suggest(it);return (g.w!=null?'<b>Today: '+esc(it.lp?g.w+' per side':g.w+' lb')+'</b> · ':'')+esc(g.msg)};
+function flag(it,i){
+  const h=hist(it.n);if(!h.length)return`<span class="flag mid" id="sg${i}">${sgHTML(it)}</span>`;const all=h[h.length-1].sets[it.n],last=all.filter(x=>x.r);
+  const txt=all.map(x=>[it.bw?'':wtxt(it,x.w),x.r?x.r+(it.u==='sec'?' sec':' reps'):''].filter(Boolean).join(' × ')).join(', ');
+  const L=h[h.length-1],lv=(L.ver||{})[it.n],lpn=(L.pain||{})[it.n];
+  const lt=`<div class="muted">Last time${lv?' ('+esc(lv)+')':''}: ${esc(txt)}</div>`,pw=lpn?`<span class="flag hold">Your ${esc(lpn.toLowerCase())} hurt last time: go lighter and focus on form</span> `:'';
+  const g=suggest(it);return lt+`<span class="flag ${g.c==='up'?'up':g.c==='hold'?'hold':'mid'}" id="sg${i}">${sgHTML(it)}</span>`;
+  let f='';if(!last.length)return lt+pw;
+  const rr=(h[h.length-1].rir||{})[it.n];
+  if(rr==='Easy'&&last.every(x=>+x.r>=it.r[0])&&!last.every(x=>+x.r>=it.r[1]))f=it.bw?'<span class="flag up">Felt easy: add reps or a harder version</span>':'<span class="flag up">Felt easy last time: go up a step</span>';
+  else if(last.every(x=>+x.r>=it.r[1]))f=it.bw?`<span class="flag up">Ready: add ${it.u==='sec'?'10 sec':'2 reps'} or a harder version</span>`:'<span class="flag up">Ready to go up: smallest weight step</span>';
+  else if(last.some(x=>+x.r<it.r[0]))f='<span class="flag hold">Stay at this weight until you reach '+it.r[0]+'+ reps</span>';
+  return lt+pw+f;
+}
+let pick=null,ckStep=0,ckAns={};
+function renderHero(){
+  const n=Math.min(sessM().length,12),wk=curWk(),inWk=S.sessions.filter(s=>wkOf(s.date)===wk).length,prs=S.sessions.reduce((a,s)=>a+(s.pr||[]).length,0);
+  const cols=['var(--red)','var(--yel)','var(--grn)','#e9ecf2'],hs=[120,108,96,86,76,66];
+  const side=k=>{let o='';for(let j=0;j<6;j++){const i=k?j:5-j;const idx=i*2+k;o+=`<div class="pl${idx<n?'':' e'}${idx===n-1?' new':''}" style="--h:${hs[i]}px;${idx<n?'background:'+cols[i%4]:''}"></div>`}return o};
+  $('bar').innerHTML=`<div class="side l">${side(0)}<div class="collar"></div></div><div class="grip"></div><div class="side"><div class="collar"></div>${side(1)}</div>`;
+  const bw=S.body.filter(b=>b.lb),d=bw.length>1?(bw[bw.length-1].lb-bw[0].lb):null;
+  $('ttl').textContent=S.month===2?(wk>8?`Month ${Math.ceil(wk/4)} · week ${wk} · next: Workout ${nextW()}`:`Month 2 · week ${wk} of 8 · next: Workout ${nextW()}`):(m1Done()?'Month 1 done — Month 2 is unlocked':`Week ${wk} of 4 · next up: Workout ${nextW()}`);
+  $('sub').textContent=(S.month===2?(wk>8?'Month '+Math.ceil(wk/4):'Month 2'):'Month 1')+' · 3 workouts a week · Monday, Wednesday, Friday';
+  $('stats').innerHTML=`<div><b>${n}/12</b>sessions</div><div><b>${Math.min(inWk,3)}/3</b>this week</div><div><b>${prs}</b>personal bests</div><div><b>${d===null?'—':(d>0?'+':'')+d.toFixed(1)+' lb'}</b>since start</div>`;
+}
+function renderLog(){
+  if(!pick&&S.draft)pick=S.draft.w;
+  const w=pick||nextW(),wk=curWk(),P=W[w];
+  const ex=P.items.map((it,i)=>{const n=setsFor(it),h=hist(it.n),last=h.length?h[h.length-1].sets[it.n]:[],sg=suggest(it);
+    const wl=it.lp?'Plates added per side':'Weight (lb, '+it.wl+')';
+    let rows=`<span></span>${it.bw?'<span></span>':`<span>${esc(wl)}</span>`}<span>${it.u==='sec'?'Seconds':'Reps'}</span>`;
+    for(let s=0;s<n;s++){const lw=sg.w!=null?String(sg.w):((last[s]||last[last.length-1]||{}).w||'');rows+=`<span>Set ${s+1}</span>${it.bw?'<span></span>':`<input inputmode="decimal" id="w${i}_${s}" data-i="${i}" data-s="${s}" data-k="w" placeholder="${it.lp?'0':'lb'}" value="${esc(lw)}" aria-label="${esc(it.n)} set ${s+1} ${esc(wl)}">`}<input inputmode="numeric" id="r${i}_${s}" data-i="${i}" data-s="${s}" data-k="r" placeholder="${it.r[0]}–${it.r[1]}" aria-label="${esc(it.n)} set ${s+1} ${it.u==='sec'?'seconds':'reps'}">`}
+    const lp=it.lp?`<p class="muted" id="lpt${i}" style="margin:8px 0 0"></p><label style="margin-top:6px">Empty machine (sled) weight, lb — change if your machine is different<input id="sled" inputmode="decimal" value="${esc(S.sled)}"></label>`:'';
+    const eff=`<div class="muted" style="margin-top:10px">Last set felt:</div><div class="chips eff" data-i="${i}">${['Easy','Just right','Very hard'].map(x=>`<button class="chip" data-eff="${x}" aria-pressed="false">${x}</button>`).join('')}</div><input type="hidden" id="e${i}">`;
+    return `<div class="card"><h3>${esc(it.n)}${it.nw?' <span class="flag up" style="font-family:Barlow;font-size:13px;vertical-align:middle">New</span>':''}${it.opt?' <span class="muted" style="font:500 14px Barlow">optional</span>':''}</h3><div class="muted">${n} sets × ${it.r[0]}–${it.r[1]} ${it.u==='sec'?'sec':'reps'}${it.u&&it.u!=='sec'?' '+it.u:''} · ${esc(it.m)}</div><div class="muted" style="margin-top:4px">${esc(it.c)}</div>${flag(it,i)}${it.lv?`<label style="margin-top:8px">Level<select id="lv${i}">${it.lv.map((d,j)=>`<option value="${j+1}"${(sg.lv||+((h.length&&(h[h.length-1].lvl||{})[it.n])||1))===j+1?' selected':''}>Level ${j+1}: ${esc(d)}</option>`).join('')}</select></label>`:''}<div class="sets">${rows}</div>${lp}${eff}<div class="row" style="margin-top:10px"><label>Machine / version<input id="v${i}" value="${esc(h.length?((h[h.length-1].ver||{})[it.n]||''):'')}" placeholder="e.g. dumbbells, machine by window"></label><label>Anything hurt?<select id="p${i}"><option value="">No</option>${['Back','Knee','Hip','Shoulder','Other'].map(x=>`<option>${x}</option>`).join('')}</select></label></div></div>`}).join('');
+  const wv=wkView(),I=intFor(wv),cm=lastMach(),M=MACH[cm];
+  $('v-log').innerHTML=`<h2>Log today's workout</h2>
+  <div class="chips" role="group" aria-label="Choose workout">${['A','B','C'].map(k=>`<button class="chip" data-w="${k}" aria-pressed="${k===w}">Workout ${k}${k===nextW()?' · next':''}</button>`).join('')}</div>
+  <div class="row" style="margin-top:12px"><label>Date<input type="date" id="dt" value="${today()}"></label></div>
+  ${S.month!==2&&m1Done()?`<div class="card" style="border-color:var(--grn)"><h3>Month 1 complete</h3><p style="margin:6px 0 10px">Month 2 keeps your main lifts and adds a few small exercises. See it in the Plan tab.</p><button class="go" id="startM2">Start Month 2</button></div>`:''}
+  ${isDeload()?`<div class="card" style="border-color:var(--blue)"><h3>Lighter week</h3><p style="margin:6px 0 0">Every 6th week is a recovery week: same exercises, <b>2 sets</b>, about 10% lighter. The suggested weights below already include this.</p></div>`:''}
+  <div class="card"><h3>Warm-up for Workout ${w} · 6–8 min</h3>${WU[w].map((t,j)=>`<label style="display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink);min-height:44px"><input type="checkbox" id="wu${j+1}" style="width:22px;min-height:22px;flex:none"> ${t}</label>`).join('')}</div>
+${bodyDue()?`<div class="card" style="border-color:var(--yel)"><h3>Weekly body check-in</h3><p class="muted" style="margin:4px 0 8px">Morning, after the bathroom, before food. Waist at your belly button.</p><div class="row"><label>Weight (lb)<input id="rbl" inputmode="decimal"></label><label>Waist (in)<input id="rbw" inputmode="decimal"></label></div><p><button id="rAdd">Save check-in</button></p></div>`:''}
+  <div class="card"><h3>Before you start</h3>${[['ps','Sleep last night',['Under 6 h','6–7 h','7–9 h','9+ h']],['pe','Energy right now (1 = drained, 5 = great)',['1','2','3','4','5']],['pf','Ate in the last 2–3 hours?',['Yes','No']]].map(([id,t,o])=>`<div class="muted" style="margin-top:8px">${t}</div><div class="chips" data-for="${id}">${o.map(v=>`<button class="chip" data-val="${v}" aria-pressed="false">${v}</button>`).join('')}</div><input type="hidden" id="${id}">`).join('')}<p class="muted" id="pehint" style="margin:6px 0 0"></p></div>
+  <div class="card" style="background:var(--soft);border:0"><b>Quick tips</b><ul class="fb" style="margin:6px 0 0"><li>Type set 1 and sets 2–3 fill in the same. Change only what was different.</li><li>Today's suggested weights are already filled in. Change them if your gym doesn't have that step.</li><li>Tap how the last set felt. "Easy" means you could do 4+ more reps, and the app will tell you to go up.</li></ul></div>${ex}
+  <div class="card" style="border-color:var(--blue)"><h3>Cardio</h3><div class="chips" id="machs" role="group" aria-label="Cardio machine">${Object.entries(MACH).map(([k,x])=>`<button class="chip" data-mach="${k}" aria-pressed="${k===cm}">${x.n}</button>`).join('')}</div><input type="hidden" id="cm" value="${cm}">
+  <p class="muted" id="cdesc" style="margin:4px 0 10px">${cDesc(cm,I)}</p>
+  <div class="row"><label>Total minutes hard<input id="cr" inputmode="decimal" placeholder="${I.rounds*I.run}"></label><label><span id="clv">${M.lv}</span><input id="cs" inputmode="decimal" placeholder="${M.ph}"></label>
+  <label>How hard, 1–10<select id="ce"><option value="">—</option>${[1,2,3,4,5,6,7,8,9,10].map(x=>`<option>${x}</option>`).join('')}</select></label></div></div>
+  <div class="card"><h3>Cool-down · 5 min</h3><p class="muted" style="margin:4px 0 6px">Gentle stretches, no bouncing. These help you relax and slowly improve flexibility.</p>${CD[w].map((t,j)=>`<label style="display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink);min-height:44px"><input type="checkbox" id="cd${j+1}" style="width:22px;min-height:22px;flex:none"> ${t}</label>`).join('')}</div>
+  <label>Notes<textarea id="nt" rows="2" placeholder="How did it feel? Anything to remember?"></textarea></label>
+  <div class="savebar"><button class="go" id="save">Save workout ${w}</button><span class="muted" id="dstat">${S.draft&&S.draft.w===w?'Draft restored — your numbers are kept as you type':'Your numbers are kept as you type'}</span></div>`;
+  if(S.draft&&S.draft.w===w)for(const[k,v]of Object.entries(S.draft.v)){if(k==='dt')continue;const x=$(k);if(x){if(x.type==='checkbox')x.checked=!!v;else x.value=v}}
+  {const m=$('cm');if(m&&MACH[m.value]){setMach(m.value)}}
+  document.querySelectorAll('[data-for]').forEach(g=>{const v=$(g.dataset.for).value;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.val===v))});preHint();
+  document.querySelectorAll('.eff').forEach(g=>{const v=$('e'+g.dataset.i).value;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.eff===v))})
+  lpTotal();
+}
+function setMach(k){const M=MACH[k];if(!M||!$('cm'))return;$('cm').value=k;document.querySelectorAll('#machs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mach===k));$('cdesc').innerHTML=cDesc(k,intFor(wkView()));$('clv').textContent=M.lv;$('cs').placeholder=M.ph}
+function bodyDue(){const d=S.body.filter(b=>b.date&&b.lb).map(b=>b.date).sort().pop();return !d||(new Date(today())-new Date(d))/864e5>=7}
+function preHint(){const e=$('pehint');if(!e)return;const s=$('ps').value,n=$('pe').value,a=$('pf').value,m=[];
+  if(n==='1'||n==='2')m.push('Low energy: keep last time\'s weights, don\'t push for new bests, and make cardio easy or short.');
+  if(s==='Under 6 h')m.push('Short sleep: expect lifts to feel heavier than usual. That\'s normal.');
+  if(a==='No')m.push('Nothing eaten: have a quick snack like a banana or a granola bar if you can.');
+  e.textContent=m.join(' ');W[pick||nextW()].items.forEach((it,i)=>{const x=$('sg'+i);if(x)x.innerHTML=sgHTML(it)})}
+function lpTotal(){const P=W[pick||nextW()];P.items.forEach((it,i)=>{if(!it.lp)return;const v=[0,1,2].map(s=>$('w'+i+'_'+s).value).filter(x=>x!=='');$('lpt'+i).textContent=v.length?'Total you pushed: '+v.map(x=>tot(it,x)+' lb').join(', ')+'  (sled '+(+S.sled||0)+' + 2 × plates per side)':'Total = sled weight + 2 × plates per side.'})}
+function saveLog(){
+  const w=pick||nextW(),date=$('dt').value||today();if(!S.start)S.start=date;
+  const wk=Math.min(wkOf(date),4),sets={},rir={},ver={},pain={},lvl={};
+  W[w].items.forEach((it,i)=>{const n=setsFor(it);sets[it.n]=[];for(let s=0;s<n;s++)sets[it.n].push({w:it.bw?'':($('w'+i+'_'+s)||{}).value||'',r:$('r'+i+'_'+s).value});if($('e'+i).value)rir[it.n]=$('e'+i).value;const vv=$('v'+i).value.trim();if(vv)ver[it.n]=vv;if($('p'+i).value)pain[it.n]=$('p'+i).value;if($('lv'+i))lvl[it.n]=$('lv'+i).value;sets[it.n]=sets[it.n].filter(x=>x.r);if(!sets[it.n].length){delete sets[it.n];delete rir[it.n];delete lvl[it.n]}});
+  const pr=W[w].items.filter(it=>{const prev=best(it.n,it,S.sessions);const now=Math.max(0,...(sets[it.n]||[]).filter(x=>x.r).map(x=>e1(it,x)));return prev>0&&now>prev+0.01}).map(it=>it.n);
+  if(!Object.values(sets).some(a=>a.some(x=>x.r))){toast('Add reps for at least one set first');return}
+  S.sessions.push({date,w,m:S.month||1,pr,ver,pain,lvl,cd:['cd1','cd2','cd3','cd4','cd5'].filter(x=>$(x)&&$(x).checked).length,pre:{sleep:$('ps').value,energy:$('pe').value,ate:$('pf').value},wu:['wu1','wu2','wu3','wu4','wu5'].filter(x=>$(x)&&$(x).checked).length,sets,rir,cardio:{type:'int',mach:$('cm').value||'tm',amt:$('cr').value,speed:$('cs').value,effort:$('ce').value},note:$('nt').value});
+  S.sessions.sort((a,b)=>a.date<b.date?-1:1);delete S.draft;pick=null;persist(true);renderAll();toast(pr.length?`New personal best: ${pr.join(', ')}!`:`Saved Workout ${w}. Plate added!`);scrollTo({top:0,behavior:'smooth'});
+}
+function renderPlan(){
+  const lastTxt=it=>{const h=hist(it.n);if(!h.length)return'—';const L=h[h.length-1],lv=(L.lvl||{})[it.n];return (lv?'L'+lv+': ':'')+L.sets[it.n].filter(x=>x.r||x.w).map(x=>[it.bw?'':wtxt(it,x.w),x.r].filter(Boolean).join(' × ')).join(', ')};
+  const tbl=(X,k)=>`<div class="card"><h3>Workout ${k} · ${X[k].day}</h3><table class="stack"><thead><tr><th>Exercise</th><th>Reps</th><th>Sets</th><th>Your last</th></tr></thead><tbody>${X[k].items.map(it=>`<tr><td>${esc(it.n)}${it.nw?' <b style="color:var(--grn)">new</b>':''}${it.opt?' (optional)':''}</td><td>${it.r[0]}–${it.r[1]} ${it.u==='sec'?'sec':''}${it.u&&it.u!=='sec'?it.u:''}</td><td>${setsFor(it)}</td><td>${esc(lastTxt(it))}</td></tr>`).join('')}</tbody></table></div>`;
+  const ws=['A','B','C'].map(k=>tbl(W,k)).join('');
+  const m2=S.month===2?'':`<h2 style="margin-top:28px">Month 2 preview</h2><p>Unlocks after 12 sessions or 4 weeks (around Dec 21). Same main lifts, plus a few small exercises for areas Month 1 barely trained.</p>
+  <div class="card"><h3>Why these changes</h3><ul class="fb"><li><b>Same main lifts:</b> progress builds on itself when you keep adding weight to the same movements.</li><li><b>Face pulls, side-lying leg raises, farmer carries:</b> rear shoulders, side glutes and grip get almost no direct work in Month 1. They protect your shoulders, knees and back.</li><li><b>Only 2 sets for the small exercises:</b> small muscles need less work and recover fast, so sessions stay about 45–50 minutes.</li><li><b>Hip thrust replaces glute bridge:</b> you're at 12+ easy reps, so it needs a weight.</li><li><b>Optional arm work:</b> one arm exercise on B and C if you have time.</li><li><b>Cardio:</b> builds from intervals to 15 minutes of continuous easy jogging.</li></ul></div>
+  ${['A','B','C'].map(k=>tbl(W2,k)).join('')}`;
+  $('v-plan').innerHTML=`<h2>${S.month===2?'Month 2 plan':'Month 1 plan'}</h2>
+  <div class="wk"><div><b>Week 1</b>Learn the moves and find your starting weights.</div><div><b>Week 2</b>3 sets of everything. Beat last time by 1 rep or a small weight jump.</div><div><b>Week 3</b>Add weight wherever the app says "ready".</div><div><b>Week 4</b>Keep pushing. Do the month-end check-in.</div></div>
+  <div class="card"><h3>What weight do I write?</h3><ul class="fb"><li><b>Dumbbells (shoulder press, RDL, step-ups):</b> the weight of <b>one</b> dumbbell. Two 10 lb dumbbells = write <b>10</b>.</li><li><b>Goblet squat:</b> the one dumbbell you hold.</li><li><b>Machines with a pin (row, pulldown, chest press, leg curl):</b> the number where the pin is.</li><li><b>Leg press:</b> only the plates you added to <b>one side</b>. Nothing added = 0. A 10 lb plate on each side = <b>10</b>. The app adds the sled weight for you.</li></ul></div>
+  <div class="card"><h3>How to progress</h3><p style="margin:6px 0 0">Every exercise is 3 sets. Each exercise has a rep range, such as 8–12. Stay at a weight until you hit the <b>top</b> of the range on every set with good form. Then add the smallest step (usually 2.5–5 lb) and work back up from the bottom of the range. The log flags this for you.</p></div>
+  ${ws}
+  <div class="card"><h3>House rules</h3><ul class="fb"><li><b>Missed a day?</b> Do the next workout in order (A → B → C). Never skip ahead or double up.</li><li><b>Rest</b> 60–90 sec between sets, up to 2 min on squats and presses.</li><li><b>Pain</b> (sharp or in a joint) means stop that exercise. Muscle burn and next-day soreness are normal.</li><li><b>Outside the gym:</b> protein at each meal (about 80–100 g a day), 7–9 h sleep, 7,000–8,000 steps, water through the day.</li><li><b>No plan-hopping.</b> Follow this for the whole month, log it, and review it in the Check-in tab.</li></ul></div>
+  <div class="card"><h3>How the app picks today's weight</h3><ul class="fb"><li><b>Top of the range on every set,</b> or you tapped <b>Easy</b>: go up one step (2.5 lb on light dumbbells, 5 lb on machines and heavier dumbbells, 5 lb per side on leg press).</li><li><b>Inside the range:</b> same weight, and try to beat last time's total reps.</li><li><b>Below the range two sessions in a row</b> at the same weight: drop about 10%.</li><li><b>Something hurt last time:</b> about 10% lighter.</li><li><b>Low energy or under 6 hours of sleep today:</b> no increases, just hold.</li><li><b>Every 6th week:</b> a lighter week, with 2 sets at about 10% less.</li><li>This is called double progression with effort-based adjustments. You can always change the number if a step doesn't exist on your machine.</li></ul></div>
+  <div class="card"><h3>Food targets</h3><ul class="fb"><li><b>Calories:</b> about 1,600–1,700 a day, for roughly 0.5–1 lb of fat loss a week. Don't go below about 1,400.</li><li><b>Protein:</b> 100–120 g a day, about 30–35 g per meal plus a snack.</li><li><b>Plate:</b> ½ vegetables or fruit, ¼ protein, ¼ carbs (bread, rice, potatoes), a thumb of fat.</li><li><b>Steps:</b> 7,000–8,000 a day.</li><li><b>Adjust after 2 weeks</b> using your weekly weigh-ins: no change, cut about 150 calories or add 2,000 steps; losing more than 1.5 lb a week, eat a bit more. The Sunday check-in does this math for you.</li><li>If you become pregnant, stop aiming to lose weight and ask your doctor what to eat.</li></ul></div>
+  <div class="card"><h3>Your 12-week plan</h3><ul class="fb"><li><b>Weeks 1–4 (Month 1):</b> learn the lifts and build the habit.</li><li><b>Weeks 5–12 (Months 2–3):</b> the same main lifts, plus a few small exercises for rear shoulders, side glutes and grip. Week 6 and week 12 are lighter weeks.</li><li><b>Why keep the same exercises:</b> your numbers stay comparable, so you can see real progress, and the "Today" weights stay accurate. Core exercises get harder through levels instead of new moves.</li><li><b>Week 12:</b> look at your Progress tab. Keep what's still improving, and only swap an exercise that hasn't improved in 3 weeks or causes pain.</li></ul></div>
+  <div class="card"><h3>After Month 2</h3><p style="margin:6px 0 0">Keep repeating the Month 2 workouts. The app keeps suggesting weights, adds a lighter week every 6th week, and the cardio adds 2 minutes a week up to 25 minutes steady. Only change exercises if one stops improving for 3 weeks or causes pain: swap it for a similar one.</p></div>
+  <div class="card"><h3>The science behind it</h3><ul class="fb"><li><b>Warm-up:</b> a short warm-up improves performance. Moving stretches work better than long holds before lifting, and short holds (under about 45 seconds) don't hurt strength. Each workout's warm-up follows the RAMP method: raise your temperature, activate and loosen the muscles you'll use, then ramp up with light sets of your first lift.</li><li><b>Sleep check:</b> a night under 6 hours lowers next-day performance by several percent, so the app holds weights steady instead of pushing.</li><li><b>Cool-down:</b> an easy cool-down doesn't do much to prevent next-day soreness, but gentle stretching after training is a good time to improve flexibility, and it helps you relax.</li><li><b>Core levels:</b> core exercises get harder by changing the version (longer holds, less support, a little weight) once you reach the top of the range, the same way weights go up for the other lifts.</li><li><b>Weekly weigh-ins:</b> regular self-weighing, daily or weekly, is linked to more weight loss and isn't linked to anxiety or low mood in studies. Use the weekly trend, not a single day.</li><li><b>Progressive overload:</b> muscle grows when the work gets slightly harder over time. The rep ranges and "ready" flags handle this.</li><li><b>Effort (reps in reserve):</b> stopping 1–3 reps before you can't do another builds muscle about as well as going to failure, with less fatigue. That's what the "Last set felt" buttons track.</li><li><b>Volume:</b> about 10 hard sets per muscle per week works well for growth. Each muscle gets roughly that across A, B and C.</li><li><b>Frequency:</b> training each muscle 2–3 times a week beats once a week for beginners.</li></ul></div>${m2}`;
+}
+function renderCardio(){
+  $('v-cardio').innerHTML=`<h2>Cardio, explained</h2>
+  <p>Cardio comes <b>after</b> lifting, so your legs are fresh for the weights. It takes 15–20 minutes. Every workout day uses intervals: short hard parts with easy parts in between. Use whichever machine you like; the plan is the same on all of them.</p>
+  <div class="card"><h3>Where you are now</h3><p style="margin:6px 0 0">On Nov 28 you jogged two 2-minute rounds (5.4 and 4.8 mph) and ran 1 minute at 6.1 mph. That's already past the old week 1 target, so the plan now starts at 2-minute jogs.</p></div>
+  <div class="card"><h3>Intervals → steady cardio</h3><table><thead><tr><th>Week</th><th>Main set</th><th class="n">Hard minutes</th></tr></thead><tbody>
+  ${[1,2,3,4,5,6,7,8].map(w=>`<tr${w===Math.min(wkView(),8)?' style="background:var(--soft);font-weight:600"':''}><td>${w}${w===5?' (Month 2)':''}</td><td>${intTxt(INT[w])}</td><td class="n">${INT[w].rounds*INT[w].run} min</td></tr>`).join('')}</tbody></table>
+  <p class="muted">Before: 3 min easy warm-up. After: 2 min cool-down, then stretch. After week 8: add 2 minutes of steady cardio each week, up to 25 minutes.</p></div>
+  <div class="card"><h3>Same workout on any machine</h3><table class="stack"><thead><tr><th>Machine</th><th>Hard</th><th>Easy</th></tr></thead><tbody>${Object.values(MACH).map(x=>`<tr><td><b>${x.n}</b></td><td>${x.hard}</td><td>${x.easy}</td></tr>`).join('')}</tbody></table>
+  <p class="muted">Levels aren't the same on every brand. If a level feels too easy or too hard, adjust until hard feels like 6–7 out of 10.</p>
+  <ul class="fb"><li><b>StairMaster</b> works glutes and thighs hardest, and is the toughest on tired legs.</li><li><b>Bike</b> is the easiest on knees and back, and good after leg days.</li><li><b>Rower</b> works your back and arms too.</li><li><b>Elliptical</b> is low impact and works arms and legs.</li><li><b>Treadmill</b> builds running stamina best, if running is a goal.</li></ul>
+  <p class="muted">To compare progress fairly, stick with one main machine for a few weeks.</p></div>
+  <div class="card"><h3>Pick one pace</h3><p style="margin:6px 0 0">Choose a speed or level you can hold for <b>every</b> hard part. On Nov 28 your second jog slowed to 4.8 because the first was a bit fast. Once all rounds feel OK, go up a little (0.2 mph, or one level). Save any extra push for the very end.</p></div>
+  <div class="card"><h3>Incline walk (optional Wednesday swap)</h3><p style="margin:6px 0 0">8–10% incline, 2.2–2.8 mph, no holding the rails. ${WALK.slice(1).join(' → ')} minutes across weeks 1–4.</p></div>
+  <div class="card"><h3>How hard should it feel?</h3><ul class="fb"><li><b>Hard parts:</b> you can say short sentences but wouldn't want to chat. About 6–7 out of 10.</li><li><b>Easy parts:</b> breathing settles. If it doesn't within 2 minutes, go easier next time.</li><li><b>Can't finish all rounds?</b> Repeat that week next session.</li></ul></div>
+  <div class="card"><h3>What to log</h3><p style="margin:6px 0 0">Pick the machine, then three things: total hard minutes, your speed or level, and how hard it felt (1–10). If hard minutes go up and the effort score stays the same, your stamina has improved.</p></div>`;
+}
+const Q=[
+ {k:'sess',q:'How many gym sessions did you finish this week?',o:['0','1','2','3']},
+ {k:'energy',q:'How was your energy during workouts?',o:['Low','OK','Good','Great']},
+ {k:'sore',q:'How sore were you 1–2 days later?',o:['Barely','A bit','Very sore','Still sore at the next workout']},
+ {k:'pain',q:'Any sharp or joint pain (not muscle burn)?',o:['No','Yes']},
+ {k:'effort',q:'On your last sets, how many more reps could you have done?',o:['4+ (too easy)','1–3 (about right)','0 (failed reps)','My form broke down']},
+ {k:'cardio',q:'How did your cardio intervals feel?',o:['Easy, could talk','Hard but finished','Had to cut it short','Skipped them']},
+ {k:'sleep',q:'Average sleep this week?',o:['Under 6 h','6–7 h','7–9 h','9+ h']},
+ {k:'protein',q:'Protein with most meals?',o:['Most days','Some days','Rarely']},
+ {k:'win',q:'Biggest win this week? (optional)',t:1}
+];
+function feedback(a){
+  const wkS=S.sessions.filter(s=>(new Date(today())-new Date(s.date))/864e5<=7),pains=wkS.flatMap(s=>Object.entries(s.pain||{}).map(([k,v])=>v+' ('+k+')')),lowE=wkS.filter(s=>s.pre&&(s.pre.energy==='1'||s.pre.energy==='2')).length;
+  const f0=[];if(pains.length)f0.push('Pain logged this week: '+pains.join(', ')+'. Go lighter on those exercises and check form. If the same spot hurts 2 weeks in a row, get it checked.');
+  if(lowE>=2)f0.push('Low energy on '+lowE+' workouts this week. Look at sleep and eating before training before adding more weight.');
+  {const b=S.body.filter(x=>x.date&&x.lb).sort((x,y)=>x.date<y.date?-1:1);if(b.length<2)f0.push('Weight: log your weekly weigh-in at the top of the Log tab so the app can check your fat-loss rate.');else{const x=b[b.length-2],y=b[b.length-1],d=(new Date(y.date)-new Date(x.date))/6048e5,r=(x.lb-y.lb)/(d||1);if(d>=0.7){if(r<0.25)f0.push('Weight: about the same as last week. If it stays flat 2 weeks in a row, cut about 150 calories a day or add 2,000 steps.');else if(r>1.5)f0.push('Weight: dropping about '+r.toFixed(1)+' lb a week, which is faster than needed. Eat a little more to keep your strength.');else f0.push('Weight: down about '+r.toFixed(1)+' lb a week, right on target.');if(x.waist&&y.waist)f0.push('Waist: '+(y.waist-x.waist<=0?'down':'up')+' '+Math.abs(y.waist-x.waist).toFixed(1)+' in.')}}}
+  const f=f0,ready=[...new Set(Object.values(W).flatMap(x=>x.items))].filter(it=>{const h=hist(it.n);return h.length&&h[h.length-1].sets[it.n].filter(x=>x.r).every(x=>+x.r>=it.r[1])}).map(it=>it.n);
+  if(a.sess==='3')f.push('3 of 3 sessions — that\'s the habit forming. Keep the same days next week.');else f.push(`${a.sess} of 3 sessions. Next week, put the 3 workouts in your calendar now like appointments. If you miss one, do the next workout in order.`);
+  if(a.pain==='Yes')f.push('Pain: skip or swap the exercise that causes it, use lighter weight, and check your form. If it lasts more than a few days or is sharp, see a doctor or physio.');
+  if(a.effort==='4+ (too easy)')f.push('Weights are too light. Add the smallest step on your main lifts next session.');
+  if(a.effort==='0 (failed reps)'||a.effort==='My form broke down')f.push('You\'re pushing a bit too hard. Drop the weight 5–10% and aim to finish with 1–2 reps left.');
+  if(a.effort==='1–3 (about right)')f.push('Effort is right where it should be for building muscle.');
+  if(ready.length)f.push('From your log, ready to go up: '+ready.join(', ')+'.');
+  if(a.sore==='Still sore at the next workout')f.push('Recovery is lagging. Keep sets where they are this week instead of adding more, and prioritise sleep and protein.');
+  if(a.cardio==='Easy, could talk')f.push('Cardio: go a little faster or up one level, or move to next week\'s rounds early.');
+  if(a.cardio==='Had to cut it short')f.push('Cardio: go a little slower or down one level, and repeat this week\'s rounds before adding more.');
+  if(a.cardio==='Skipped them')f.push('Cardio: even a 10-minute incline walk counts. Do the short version rather than none.');
+  if(a.sleep==='Under 6 h'||a.sleep==='6–7 h')f.push('Sleep: aim for 7+ hours. Muscle is built during recovery, not in the gym.');
+  if(a.protein!=='Most days')f.push('Protein: add one easy source to each meal (Greek yogurt, eggs, chicken, tofu, beans, a shake).');
+  if(a.energy==='Low')f.push('Low energy: eat a snack with carbs 1–2 hours before training, and check you aren\'t under-eating.');
+  return f;
+}
+function renderCheck(){
+  if(ckStep>=Q.length){
+    const f=feedback(ckAns);
+    $('v-checkin').innerHTML=`<h2>Your week in review</h2><div class="card"><ul class="fb">${f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${ckAns.win?`<p><b>Win:</b> ${esc(ckAns.win)}</p>`:''}</div><p class="chips"><button class="go" id="ckSave">Save this check-in</button><button id="ckRe">Start over</button></p>${pastChecks()}`;return}
+  const q=Q[ckStep];
+  $('v-checkin').innerHTML=`<h2>Weekly check-in</h2><p class="muted">Takes about a minute. Do it every Sunday, and the last one counts as your month-end review.</p>
+  <div class="card"><div class="prog"><i style="width:${ckStep/Q.length*100}%"></i></div><p class="muted" style="margin:10px 0 0">Question ${ckStep+1} of ${Q.length}</p><p class="q">${esc(q.q)}</p>
+  ${q.t?`<textarea id="ckT" rows="2">${esc(ckAns[q.k]||'')}</textarea><p class="chips"><button class="go" id="ckNext">See my feedback</button></p>`:`<div class="chips">${q.o.map(o=>`<button class="chip" data-a="${esc(o)}" aria-pressed="${ckAns[q.k]===o}">${esc(o)}</button>`).join('')}</div>`}
+  ${ckStep?'<p><button id="ckBack">Back</button></p>':''}</div>${pastChecks()}`;
+}
+function pastChecks(){if(!S.checkins.length)return'';return `<h3 style="margin-top:20px">Past check-ins</h3>${S.checkins.slice().reverse().map(c=>`<div class="card"><b>${esc(c.date)}</b> · ${esc(c.a.sess)}/3 sessions · energy ${esc(c.a.energy)}<ul class="fb muted">${c.f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}`}
+function cline(s){const c=s.cardio,M=MACH[c.mach||'tm'];return `${esc(c.amt)} min hard on ${M.n}${c.speed?' at '+esc(c.speed)+' '+M.u:''}${c.effort?', effort '+esc(c.effort)+'/10':''} (${esc(s.date)})`}
+function renderProg(){
+  const lifts=[...new Map([...Object.values(W1),...Object.values(W2)].flatMap(x=>x.items).filter(i=>!i.bw).map(i=>[i.n,i])).values()];
+  const rows=lifts.map(it=>{const h=hist(it.n);if(!h.length)return'';const top=s=>Math.max(...s.sets[it.n].map(x=>+tot(it,x.w)||0));const f=top(h[0]),l=top(h[h.length-1]);let bs=null,bv=0;h.forEach(s=>s.sets[it.n].forEach(x=>{if(x.r&&e1(it,x)>bv){bv=e1(it,x);bs=x}}));return `<tr><td>${esc(it.n)}</td><td class="n">${f||'—'} lb</td><td class="n">${l||'—'} lb</td><td class="n">${l&&f?(l-f>0?'+':'')+(l-f)+' lb':'—'}</td><td class="n">${bs?esc(tot(it,bs.w))+' × '+esc(bs.r):'—'}</td></tr>`}).join('');
+  const ci=S.sessions.filter(s=>s.cardio&&s.cardio.type==='int'&&s.cardio.amt),c0=ci[0],c1=ci[ci.length-1];
+  const bw=S.body.map((b,i)=>`<tr><td>${esc(b.date||'Start')}</td><td class="n">${esc(b.lb)} lb</td><td class="n">${b.waist?esc(b.waist)+' in':''}</td><td>${esc(b.note||'')}</td></tr>`).join('');
+  $('v-progress').innerHTML=`<h2>Progress</h2>
+  <div class="card"><h3>Strength: first vs latest</h3>${rows?`<table class="stack"><thead><tr><th>Exercise</th><th class="n">First</th><th class="n">Latest</th><th class="n">Change</th><th class="n">Best set</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="muted">Log your first workout and your numbers show up here.</p>'}</div>
+  <div class="card"><h3>Stamina</h3>${c0?`<p style="margin:6px 0 0">First: ${cline(c0)}<br>Latest: ${cline(c1)}</p>`:'<p class="muted">Cardio sessions you log appear here.</p>'}</div>
+  <div class="card"><h3>Body check-ins</h3><p class="muted">Weigh once a week, in the morning. Measure your waist at the belly button once a week too — with muscle gain, it often moves when the scale doesn't.</p>
+  <div class="row"><label>Date<input type="date" id="bd" value="${today()}"></label><label>Weight (lb)<input id="bl" inputmode="decimal"></label><label>Waist (in)<input id="bwst" inputmode="decimal"></label></div><p><button id="bAdd">Add check-in</button></p>
+  <table class="stack"><thead><tr><th>Date</th><th class="n">Weight</th><th class="n">Waist</th><th>Note</th></tr></thead><tbody>${bw}</tbody></table></div>
+  <div class="card"><h3>Backup</h3><p class="muted" style="margin:4px 0 8px">Your log lives on this device. Copy a backup every couple of weeks and keep it in your Notes app, or paste one here to move your log to another device.${S.lastBackup?' Last backup: '+esc(S.lastBackup)+'.':''}</p><p class="chips"><button id="bkCopy">Copy backup</button></p><label>Paste a backup to restore<textarea id="bkTxt" rows="3" placeholder="Paste backup text here"></textarea></label><p><button id="bkRestore">Restore backup</button></p></div>
+  <div class="card"><h3>Workout history</h3>${S.sessions.length?`<table class="stack"><thead><tr><th>Date</th><th>Workout</th><th>Notes</th><th></th></tr></thead><tbody>${S.sessions.map((s,i)=>`<tr><td>${esc(s.date)}</td><td>${esc(s.w)} · wk ${wkOf(s.date)}</td><td>${s.pre&&s.pre.energy?'Energy '+esc(s.pre.energy)+'/5'+(s.pre.sleep?', sleep '+esc(s.pre.sleep):'')+'. ':''}${s.pain&&Object.keys(s.pain).length?'<b>Hurt:</b> '+Object.entries(s.pain).map(([k,v])=>esc(v)+' ('+esc(k)+')').join(', ')+'. ':''}${s.pr&&s.pr.length?'<b>New best:</b> '+esc(s.pr.join(', '))+'. ':''}${esc(s.note||'')}</td><td class="n"><button data-del="${i}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">No workouts logged yet.</p>'}</div>`;
+}
+const views=['log','plan','cardio','checkin','progress'];
+function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'log';views.forEach(x=>$('v-'+x).hidden=x!==v);document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
+function renderAll(){setPhase();renderHero();renderLog();renderPlan();renderCardio();renderCheck();renderProg();route()}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+let ref=null,wtimer;
+function persist(now){S.updated=Date.now();try{localStorage.setItem('gymlog1',JSON.stringify(S))}catch(e){}
+  if(!ref)return;clearTimeout(wtimer);const go=()=>ref.set({json:JSON.stringify(S),updated:S.updated}).then(()=>{$('sync').textContent='Saved to your Claude account.';const d=$('dstat');if(d&&S.draft)d.textContent='Draft saved ✓ — safe to close the app'}).catch(()=>$('sync').textContent='Couldn\'t save online — saved on this device only.');
+  if(now)go();else wtimer=setTimeout(go,700)}
+function saveDraft(){if(!$('dt'))return;const v={};document.querySelectorAll('#v-log input,#v-log select,#v-log textarea').forEach(x=>{if(x.id&&x.id!=='sled')v[x.id]=x.type==='checkbox'?x.checked:x.value});S.draft={w:pick||nextW(),v};const d=$('dstat');if(d)d.textContent='Saving draft…';persist()}
+addEventListener('visibilitychange',()=>{if(document.hidden&&ref)persist(true)});
+addEventListener('pagehide',()=>{try{localStorage.setItem('gymlog1',JSON.stringify(S))}catch(e){}});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.w){pick=b.dataset.w;renderLog();return}
+  if(b.dataset.val!==undefined&&b.parentElement.dataset.for){const g=b.parentElement,inp=$(g.dataset.for),on=inp.value!==b.dataset.val;inp.value=on?b.dataset.val:'';g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',on&&x===b));preHint();saveDraft();return}
+  if(b.id==='bkCopy'){const t=JSON.stringify({...S,draft:undefined});S.lastBackup=today();persist();const done=()=>toast('Backup copied: paste it into your Notes app');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{$('bkTxt').value=t;$('bkTxt').select();toast('Select all and copy the text in the box')});else{$('bkTxt').value=t;$('bkTxt').select();toast('Select all and copy the text in the box')}return}
+  if(b.id==='bkRestore'){let j;try{j=JSON.parse($('bkTxt').value)}catch(err){toast('That doesn\'t look like a backup');return}if(!j||!Array.isArray(j.sessions)){toast('That doesn\'t look like a backup');return}if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to replace this log';return}S=j;delete S.draft;persist(true);pick=null;renderAll();toast('Backup restored: '+S.sessions.length+' workouts');return}
+  if(b.id==='rAdd'){const lb=parseFloat($('rbl').value);if(!lb){toast('Enter your weight');return}S.body.push({date:today(),lb,waist:$('rbw').value,note:''});persist(true);renderAll();toast('Body check-in saved');return}
+  if(b.dataset.mach){setMach(b.dataset.mach);saveDraft();return}
+  if(b.dataset.eff){const g=b.parentElement,inp=$('e'+g.dataset.i),on=inp.value!==b.dataset.eff;inp.value=on?b.dataset.eff:'';g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',on&&x===b));saveDraft();return}
+  if(b.id==='startM2'){S.month=2;S.m2start=today();delete S.draft;pick=null;setPhase();persist(true);renderAll();scrollTo({top:0,behavior:'smooth'});toast('Month 2 started');return}
+  if(b.id==='save')return saveLog();
+  if(b.dataset.a!==undefined){ckAns[Q[ckStep].k]=b.dataset.a;ckStep++;renderCheck();return}
+  if(b.id==='ckNext'){ckAns.win=$('ckT').value;ckStep++;renderCheck();return}
+  if(b.id==='ckBack'){ckStep--;renderCheck();return}
+  if(b.id==='ckRe'){ckStep=0;ckAns={};renderCheck();return}
+  if(b.id==='ckSave'){S.checkins.push({date:today(),a:ckAns,f:feedback(ckAns)});ckStep=0;ckAns={};persist();renderCheck();toast('Check-in saved');return}
+  if(b.id==='bAdd'){const lb=parseFloat($('bl').value);if(!lb){toast('Enter your weight');return}S.body.push({date:$('bd').value,lb,waist:$('bwst').value,note:''});persist();renderAll();toast('Body check-in added');return}
+  if(b.dataset.del!==undefined){if(b.dataset.armed){S.sessions.splice(+b.dataset.del,1);if(!S.sessions.length)S.start=null;persist();renderAll();toast('Workout removed')}else{b.dataset.armed=1;b.textContent='Tap again to remove'}}
+});
+document.addEventListener('change',e=>{if(e.target.closest('#v-log')&&e.target.id!=='sled')saveDraft()});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='sled'){S.sled=t.value;lpTotal();persist();return}
+  if(t.closest('#v-log'))setTimeout(saveDraft,0);
+  if(!t.dataset.k)return;delete t.dataset.auto;const{i,s,k}=t.dataset;
+  for(let x=+s+1;x<3;x++){const o=$(k+i+'_'+x);if(o&&(!o.value||o.dataset.auto||k==='w')){if(k==='w'&&!o.dataset.auto&&o.value&&o.dataset.touched)continue;o.value=t.value;o.dataset.auto=1}}
+  t.dataset.touched=1;lpTotal()});
+addEventListener('hashchange',route);
+renderAll();
+$('sync').textContent='Your log is saved on this device. On a phone, add this page to your Home Screen so it stays saved, and copy a backup every couple of weeks (Progress tab).';
+(async()=>{try{
+  if(!window.claude||!window.claude.use)return;
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  const r=db.collection('data/users/'+id).doc('gymlog');
+  const to=setTimeout(()=>{$('sync').textContent='Online sync is slow — saving on this device for now.'},10000);
+  const d=await r.get();clearTimeout(to);ref=r;
+  const data=d&&(typeof d.data==='function'?d.data():d);
+  if(data&&data.json&&(data.updated||0)>(S.updated||0)){S=JSON.parse(data.json);S.updated=data.updated;seed();try{localStorage.setItem('gymlog1',JSON.stringify(S))}catch(e){}pick=null;renderAll()}
+  else if(S.sessions.length||S.checkins.length||S.body.length>1)persist(true);
+  $('sync').textContent='Saved to your Claude account — open it on any device.';
+}catch(e){$('sync').textContent='Your log is saved on this device.'}})();
+}
+</script>
+</body>
+</html>
